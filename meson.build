@@ -1,19 +1,42 @@
-project('pdf-compress', 'c')
+project('pdf-compress', 'c',
+  version: '2.0.0',
+  default_options: [
+    'c_std=c11',
+    'warning_level=2',
+  ],
+)
 
 gtk_dep = dependency('gtk+-3.0')
-threads_dep = dependency('threads')
+
+sources = files(
+  'src/main.c',
+  'src/window.c',
+  'src/compressor.c',
+)
+
+if host_machine.system() == 'darwin'
+  add_languages('objc', native: false)
+  sources += files('src/macos_icon.m')
+endif
 
 executable('pdf-compress',
-           'pdf-compress.c',
-           dependencies: [gtk_dep,threads_dep],
-           install: true)
+  sources,
+  dependencies: [gtk_dep],
+  win_subsystem: 'windows',
+  install: true,
+)
 
-install_data('data/pdf-compress.desktop', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/applications')
-install_data('data/icons/16.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/16x16/apps')
-install_data('data/icons/24.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/24x24/apps')
-install_data('data/icons/32.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/32x32/apps')
-install_data('data/icons/48.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/48x48/apps')
-install_data('data/icons/64.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/64x64/apps')
-install_data('data/icons/96.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/96x96/apps')
-install_data('data/icons/128.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/128x128/apps')
-install_data('data/icons/256.png', rename : 'pdf-compress.png', install_mode : 'rw-r--r--', install_dir: get_option('prefix') / 'share/icons/hicolor/256x256/apps')
+if host_machine.system() not in ['windows', 'darwin']
+  install_data('data/pdf-compress.desktop',
+    install_mode: 'rw-r--r--',
+    install_dir: get_option('datadir') / 'applications',
+  )
+
+  foreach size : ['16', '24', '32', '48', '64', '96', '128', '256']
+    install_data('data/icons/' + size + '.png',
+      rename: 'pdf-compress.png',
+      install_mode: 'rw-r--r--',
+      install_dir: get_option('datadir') / 'icons/hicolor/' + size + 'x' + size + '/apps',
+    )
+  endforeach
+endif
